@@ -1,0 +1,71 @@
+Таблица сотрудников - employees. Хранит историю по всем сотрудникам, кто работал или работает в компании. 
+Поля: id, salary, managerId, departmentId. id - табельный номер сотрудника, salary - зарплата сотрудника, 
+managerId - идентификатор менеджера (если сотрудник - менеджер), departmentId - идентификатор департамента, 
+где он работает.
+
+Задание 1А. Вывести список департаментов, где работает более 22 сотрудников.
+
+select departmentId
+from employees
+group by departmentId
+having count(id) > 22
+
+Задание 1B. Посчитать, сколько сотрудников работают в 10-м департаменте
+
+select count(id)
+from employees
+where departmentId = 10
+
+Задание 1С: Посчитать число работающих в компании менеджеров
+
+select distinct count(managerId)
+from employees
+where managerId is not null
+
+
+Задание 1D. Есть еще таблица менеджеров - managers. 
+Поля: id, nickname, level.
+id - идентификатор менеджера, nickname - имя менеджера в корп. 
+системе (если уволился, то значение будет NULL), 
+level - уровень менеджера (1 - самый высокий, 2, 3, …).
+ Вывести, какая средняя заработная плата каждом уровне менеджеров.
+
+select level, avg(salary)
+from employees join managers
+    on employees.managerId = managers.id
+group by level 
+
+Задание 1E. Вывести максимальную зарплату действующего сотрудника-менеджера
+
+select max(salary)
+from employees join managers
+    on on employees.managerId = managers.id
+where nickname is not null
+
+Задание 1F. Вывести департаменты, где средняя заработная плата сотрудников (не менеджеров) больше, 
+чем средняя заработная плата действующих менеджеров.
+
+select departmentId 
+from employees join managers
+    on employees.managerId = managers.id
+group by department
+
+select avg(salary) from employees
+
+select avg(salary)
+    from employees join managers
+    on employees.managerId = managers.id
+    where nickname is not null
+    and salary < (select avg(salary) from employees)
+
+-------------------------------------------------------------------
+
+select departmentId 
+from employees
+group by departmentId     
+having avg(salary) > (
+    select avg(salary)
+    from employees join managers
+    on employees.managerId = managers.id
+    where nickname is not null
+)
